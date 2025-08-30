@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+<style>
+      body { 
+        background: linear-gradient(135deg, #1c9965, #e2f817);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0;
+        padding: 2px;
+        min-height: 100vh;
+    } 
+
+    .parent { 
+        display: flex;
+        justify-content: center; 
+        margin-bottom: 15px;
+    } 
+
+    .child { 
+        width: 120px; 
+        height: 120px;
+        margin: 10px; 
+        transition: transform 0.2s;
+    } 
+
+    p { 
+        width: 100%; 
+        height: 100%; 
+        background-color: #1a1a1a;
+        color: #fff; 
+        text-align: center; 
+        font-weight: bold; 
+        font-size: 90px; 
+        border-radius: 40px; 
+        line-height: 120px;
+        cursor: pointer;
+        user-select: none;
+        margin: 0;
+        box-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+        transition: background 0.2s, transform 0.2s;
+    } 
+
+    p:hover {
+        background-color: #180f0f;
+        transform: scale(1.05);
+    } 
+
+    button { 
+        margin: 20px; 
+        padding: 12px 40px; 
+        font-weight: bold; 
+        color: white;
+        background: linear-gradient(135deg, #1c9965, #b4c42c);
+        font-size: 22px; 
+        border-radius: 10px; 
+        border: none; 
+        cursor: pointer;
+        box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        transition: background 0.2s, transform 0.2s;
+    } 
+
+    button:hover { 
+        background-color: #ff4757;
+        transform: scale(1.05);
+    } 
+
+    #winner, #displayall { 
+        width: 360px;
+        text-align: center; 
+        font-weight: bold; 
+        font-size: 22px; 
+        padding: 12px; 
+        margin-top: 15px; 
+        border-radius: 12px; 
+        background-color: #fff3cd; 
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+    } 
+
+    #winner {
+        color: #d8000c;
+    }
+
+    .scoreboard {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 15px;
+        font-weight: bold;
+        font-size: 22px;
+        color: #1a1a1a;
+        background: #f1f1f1;
+        padding: 10px 25px;
+        border-radius: 15px;
+        box-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+    }
+
+    .game{
+        width: 700px;
+        padding: 10px;
+        color: #2c3e50;
+        font-weight: bolder;
+        font-size: 20px;
+        text-align: center;
+    }
+
+    /* 📱 Mobile screen adjustments */
+    @media (max-width: 600px) {
+        .child { 
+            width: 80px; 
+            height: 80px;
+            margin: 5px;
+        }
+
+        p {
+            font-size: 60px;
+            line-height: 80px;
+            border-radius: 20px;
+        }
+
+        .game {
+            width: 90%;
+            font-size: 16px;
+        }
+
+        #winner, #displayall {
+            width: 90%;
+            font-size: 18px;
+        }
+    }
+
+    /* 📱 Very small phones */
+    @media (max-width: 400px) {
+        .child { 
+            width: 60px; 
+            height: 60px;
+            margin: 3px;
+        }
+
+        p {
+            font-size: 40px;
+            line-height: 60px;
+            border-radius: 15px;
+        }
+
+        button {
+            padding: 8px 20px;
+            font-size: 16px;
+        }
+    }
+</style>
+</head>
+<body>
+    <button onclick="endGame()">End Game</button>
+
+    <div class="scoreboard">
+        <div id="xScoreDisplay">X Score: 0</div>
+        <div id="oScoreDisplay">O Score: 0</div>
+    </div>
+
+    <h4 class="game" style="color: white; font-weight: bolder;">
+        <span style="color: #f3d9c2; font-size: 25px;">Tic-Tac-Toe </span>
+      is a two-player, paper-and-pencil game played on a 3x3 grid where players alternate marking spaces with an 'X' or 'O'.
+    </h4>
+
+    <div class="parent">
+        <div class="child"><p id="display1" onclick="play(event)"></p></div>
+        <div class="child"><p id="display2" onclick="play(event)"></p></div>
+        <div class="child"><p id="display3" onclick="play(event)"></p></div>
+    </div>
+    <div class="parent">
+        <div class="child"><p id="display4" onclick="play(event)"></p></div>
+        <div class="child"><p id="display5" onclick="play(event)"></p></div>
+        <div class="child"><p id="display6" onclick="play(event)"></p></div>
+    </div>
+    <div class="parent">
+        <div class="child"><p id="openwork1" onclick="play(event)"></p></div>
+        <div class="child"><p id="openwork2" onclick="play(event)"></p></div>
+        <div class="child"><p id="openwork3" onclick="play(event)"></p></div>
+    </div>
+
+    <div id="winner"></div>
+    <div id="displayall"></div>
+
+    <button onclick="start()">Start Game</button>
+
+    <script>
+        let correctplayer = 'X';
+        let win = false;
+        let xScore = 0;
+        let oScore = 0;
+
+        const play = (event) => {
+            let target = event.target;
+            if(target.tagName == 'P' && target.innerText == '' && !win){
+                target.innerText = correctplayer;
+                firstplayer();
+                secondplayer();
+                checkTie();
+                correctplayer = (correctplayer == 'X') ? 'O' : 'X';
+            }
+        }
+
+        const firstplayer = () => {
+            if (
+                (display1.innerText=="X" && display2.innerText=="X" && display3.innerText=="X") ||
+                (display4.innerText=="X" && display5.innerText=="X" && display6.innerText=="X") ||
+                (openwork1.innerText=="X" && openwork2.innerText=="X" && openwork3.innerText=="X") ||
+                (display1.innerText=="X" && display4.innerText=="X" && openwork1.innerText=="X") ||
+                (display2.innerText=="X" && display5.innerText=="X" && openwork2.innerText=="X") ||
+                (display3.innerText=="X" && display6.innerText=="X" && openwork3.innerText=="X") ||
+                (display1.innerText=="X" && display5.innerText=="X" && openwork3.innerText=="X") ||
+                (openwork1.innerText=="X" && display5.innerText=="X" && display3.innerText=="X")
+            ) {
+                displayall.innerText = "X Wins!";
+                xScore++;
+                xScoreDisplay.innerText = "X Score: " + xScore;
+                win = true;
+            }
+        };
+
+        const secondplayer = () => {
+            if (
+                (display1.innerText=="O" && display2.innerText=="O" && display3.innerText=="O") ||
+                (display4.innerText=="O" && display5.innerText=="O" && display6.innerText=="O") ||
+                (openwork1.innerText=="O" && openwork2.innerText=="O" && openwork3.innerText=="O") ||
+                (display1.innerText=="O" && display4.innerText=="O" && openwork1.innerText=="O") ||
+                (display2.innerText=="O" && display5.innerText=="O" && openwork2.innerText=="O") ||
+                (display3.innerText=="O" && display6.innerText=="O" && openwork3.innerText=="O") ||
+                (display1.innerText=="O" && display5.innerText=="O" && openwork3.innerText=="O") ||
+                (openwork1.innerText=="O" && display5.innerText=="O" && display3.innerText=="O")
+            ) {
+                displayall.innerText = "O Wins!";
+                oScore++;
+                oScoreDisplay.innerText = "O Score: " + oScore;
+                win = true;
+            }
+        };
+
+        const desame = () => {
+            win = true;
+            correctplayer = 'X';
+            winner.innerText = 'No winner! No loser';
+        };
+
+        const checkTie = () => {
+            if (
+                display1.innerText !== '' &&
+                display2.innerText !== '' &&
+                display3.innerText !== '' &&
+                display4.innerText !== '' &&
+                display5.innerText !== '' &&
+                display6.innerText !== '' &&
+                openwork1.innerText !== '' &&
+                openwork2.innerText !== '' &&
+                openwork3.innerText !== '' &&
+                !win
+            ) {
+                desame();
+            }
+        };
+
+        const start = () =>{
+            display1.innerText=''; display2.innerText=''; display3.innerText='';
+            display4.innerText=''; display5.innerText=''; display6.innerText='';
+            openwork1.innerText=''; openwork2.innerText=''; openwork3.innerText='';
+            displayall.innerText=''; winner.innerText='';
+            win = false; correctplayer='X';
+        }
+
+        const endGame = () => {
+            display1.innerText=''; display2.innerText=''; display3.innerText='';
+            display4.innerText=''; display5.innerText=''; display6.innerText='';
+            openwork1.innerText=''; openwork2.innerText=''; openwork3.innerText='';
+            xScoreDisplay.innerText='';
+            oScoreDisplay.innerText='';
+            displayall.innerText = "Game Ended!";
+            winner.innerText = '';
+            win = true;
+        }
+    </script>        
+</body>
+</html>
+
